@@ -1,6 +1,6 @@
 # Dotfiles
 
-Personal dotfiles for Zsh, Atuin, Starship, Ghostty, Neovim, Herdr, and the Pi coding agent, managed with [GNU Stow](https://www.gnu.org/software/stow/).
+Personal dotfiles for Zsh, Atuin, Starship, Ghostty, Neovim, and the Pi coding agent, managed with [GNU Stow](https://www.gnu.org/software/stow/).
 
 ## Managed configuration
 
@@ -11,7 +11,6 @@ Personal dotfiles for Zsh, Atuin, Starship, Ghostty, Neovim, Herdr, and the Pi c
 | `starship` | `~/.config/starship.toml` |
 | `ghostty` | `~/.config/ghostty/config.ghostty` |
 | `nvim` | `~/.config/nvim/` |
-| `herdr` | `~/.config/herdr/config.toml` |
 | `pi` | `~/.pi/agent/settings.json` |
 
 ## Installation
