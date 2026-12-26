@@ -106,6 +106,29 @@ if [ -d "${HOME}/.local/bin" ] && [[ ":${PATH}:" != *":${HOME}/.local/bin:"* ]];
     PATH="${HOME}/.local/bin:${PATH}"
 fi
 
+# Load literal NAME=value pairs only after SOPS authenticates the whole file.
+if (( $+commands[sops] )) && [[ -r "$HOME/.config/secrets/env.enc" ]]; then
+    () {
+        emulate -L zsh
+        unsetopt xtrace
+        setopt extendedglob
+        local plaintext line name
+        plaintext=$(sops decrypt "$HOME/.config/secrets/env.enc" 2>/dev/null) || {
+            print -u2 'Could not decrypt env.enc. Check your age key and machine enrollment.'
+            return
+        }
+        for line in "${(@f)plaintext}"; do
+            [[ -z $line || $line == \#* ]] && continue
+            if [[ $line != [A-Z][A-Z0-9_]#=* ]]; then
+                print -u2 'Skipping invalid env.enc entry; expected NAME=value.'
+                continue
+            fi
+            name=${line%%=*}
+            [[ -v $name ]] || typeset -gx -- "$line"
+        done
+    }
+fi
+
 alias gs='git status'
 gcm() {
     git commit -m "$*"

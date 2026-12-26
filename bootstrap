@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 target_dir=${STOW_TARGET:-"$HOME"}
-default_packages=(atuin ghostty nvim pi starship zsh)
-server_packages=(atuin nvim pi starship zsh)
+default_packages=(atuin ghostty nvim pi secrets starship zsh)
+server_packages=(atuin nvim pi secrets starship zsh)
 packages=()
 profile=''
 
@@ -166,6 +166,32 @@ Install the @bootstrap dependencies listed in:
 Then run ./bootstrap again.
 EOF
   exit 1
+fi
+
+if package_is_selected secrets; then
+  if command -v age-keygen >/dev/null && command -v sops >/dev/null; then
+    key_dir=${XDG_CONFIG_HOME:-"$target_dir/.config"}/sops/age
+    key_file=$key_dir/keys.txt
+    if [[ ! -e "$key_file" && ! -L "$key_file" ]]; then
+      (
+        umask 077
+        mkdir -p -- "$key_dir"
+        cd -- "$key_dir"
+        if [[ $(pwd -P)/ == "$repo_dir"/* ]]; then
+          printf 'Refusing to create a private key inside %s\n' "$repo_dir" >&2
+          exit 1
+        fi
+        age-keygen -o keys.txt
+      )
+    fi
+    recipient=$(age-keygen -y "$key_file")
+    if ! grep -Fq -- "$recipient" "$repo_dir/.sops.yaml"; then
+      printf 'To enroll this machine, get its public key with: age-keygen -y %q\n' "$key_file"
+      printf 'On an authorized machine, verify and add it to .sops.yaml, then run make secrets-rekey.\n'
+    fi
+  else
+    printf 'Secrets unavailable: install age and sops, then rerun ./bootstrap secrets.\n' >&2
+  fi
 fi
 
 missing_external_packages=()

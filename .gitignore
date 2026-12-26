@@ -3,6 +3,15 @@
 *.swp
 .DS_Store
 
+# Local environment files and private age identities
+.env
+.env.*
+keys.txt
+*.agekey
+.config/sops/age/
+/secrets/.config/secrets/*
+!/secrets/.config/secrets/env.enc
+
 # Pi credentials, caches, generated packages, and session history
 pi/.pi/agent/auth.json
 pi/.pi/agent/models.json

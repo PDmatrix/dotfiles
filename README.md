@@ -12,6 +12,7 @@ Personal dotfiles for Zsh, Atuin, Starship, Ghostty, Neovim, and the Pi coding a
 | `ghostty` | `~/.config/ghostty/config.ghostty` |
 | `nvim` | `~/.config/nvim/` |
 | `pi` | `~/.pi/agent/settings.json` |
+| `secrets` | `~/.config/secrets/env.enc` (encrypted) |
 
 ## Installation
 
@@ -77,6 +78,31 @@ make unstow    # remove links for the active profile
 ```
 
 Override it for a single invocation when needed, for example `make stow PROFILE=server`.
+
+## Shared environment secrets
+
+Both profiles include `secrets`. On an existing installation, run `./bootstrap secrets` once. Bootstrap creates a machine-local age identity at `~/.config/sops/age/keys.txt` (under `$XDG_CONFIG_HOME` if set) unless one already exists. **Never commit or share this private file.** Before storing real credentials, back it up securely or enroll an offline recovery key. Git cannot recover the secrets if every authorized key is lost.
+
+### Edit on an authorized machine
+
+```sh
+make secrets-edit
+```
+
+Enter one literal `NAME=value` per line, for example `EXAMPLE_API_KEY=replace-me`. Use uppercase names, digits and underscores, starting with a letter. Do not add `export` or shell quotes. Everything after the first `=` is literal; blank lines and lines starting with `#` are ignored.
+
+SOPS opens a temporary plaintext file in a minimal Neovim session (override with `SOPS_EDITOR`) and encrypts the entire file on save and exit. Commit only `secrets/.config/secrets/env.enc` for value changes. Never edit the encrypted file directly or type secrets into the shell history.
+
+After pulling changes, open a fresh terminal. Zsh decrypts in memory without evaluating shell code. Existing variables take precedence, and child processes inherit the exported values. Check a key without printing it: `[[ -n $EXAMPLE_API_KEY ]] && echo loaded`.
+
+### Enroll another machine
+
+1. Run bootstrap on the new machine. Copy **only its public key** using `age-keygen -y "${XDG_CONFIG_HOME:-$HOME/.config}/sops/age/keys.txt"`.
+2. On an authorized machine, verify the key through a trusted channel. Add it as another `- age1…` entry under `age:` in `.sops.yaml`. Every recipient can read every value.
+3. Run `make secrets-rekey`, review the recipient changes and confirm. Commit and push **both** `.sops.yaml` and `secrets/.config/secrets/env.enc`.
+4. Pull on the new machine and open a fresh terminal. To check access without displaying secrets, run `sops decrypt ~/.config/secrets/env.enc >/dev/null`.
+
+To remove a machine, delete its recipient on a remaining authorized machine and repeat step 3. Rekeying rotates the file encryption key, but old Git revisions remain decryptable with the old identity. Revoke or rotate the underlying credentials too.
 
 ## Pi data boundaries
 
