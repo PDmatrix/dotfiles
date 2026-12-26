@@ -107,5 +107,9 @@ if [ -d "${HOME}/.local/bin" ] && [[ ":${PATH}:" != *":${HOME}/.local/bin:"* ]];
 fi
 
 alias gs='git status'
+gcm() {
+    git commit -m "$*"
+}
+
 (( $+commands[bat] )) && alias cat='bat --paging=never --style=plain'
 (( $+commands[eza] )) && alias ls='eza -alh'
