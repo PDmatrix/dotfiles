@@ -6,11 +6,11 @@
   "defaultThinkingLevel": "high",
   "hideThinkingBlock": false,
   "packages": [
-    "npm:pi-web-access",
     "npm:@llblab/pi-codex-usage",
     "npm:pi-powerline-footer",
     "npm:@juicesharp/rpiv-ask-user-question",
-    "npm:pi-subagents"
+    "npm:pi-subagents",
+    "npm:@tavily/pi-extension"
   ],
   "powerline": {
     "preset": "default",
